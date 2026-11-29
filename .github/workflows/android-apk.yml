@@ -12,10 +12,6 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
 
-    env:
-      ANDROID_HOME: ${{ runner.temp }}/android-sdk
-      ANDROID_SDK_ROOT: ${{ runner.temp }}/android-sdk
-
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -41,6 +37,8 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           set -e
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           cd "$RUNNER_TEMP"
           curl -L https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o android-tools.zip
@@ -53,9 +51,11 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "ndk;27.3.13750724"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
 
       - name: Install Linux build dependencies
         run: |
@@ -76,7 +76,6 @@ jobs:
 
       - name: Locate APK
         run: |
-          echo "Searching for APK files..."
           find app -type f -name "*.apk" -print
 
       - name: Upload APK
