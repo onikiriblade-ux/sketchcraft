@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b
         with:
           persist-credentials: false
 
@@ -74,10 +74,15 @@ jobs:
         working-directory: app
         run: CARGO_PROFILE_DEV_DEBUG=false npx --no-install tauri android build --debug --apk --target aarch64
 
+      - name: Locate APK
+        run: |
+          echo "Searching for APK files..."
+          find app -type f -name "*.apk" -print
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SketchCraft-Android-APK
-          path: app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: app/**/*.apk
           if-no-files-found: error
           retention-days: 7
